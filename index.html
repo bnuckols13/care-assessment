@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C.A.R.E. Relational Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --text:       #1C1917;
+    --text-2:     #57534E;
+    --text-3:     #A8A29E;
+    --accent:     #7A5E8A;
+    --accent-bg:  #F3EFF6;
+    --cool:       #5A8A7A;
+    --cool-bg:    #EDF5F2;
+    --border:     #E7E5E4;
+    --bg:         #FAFAF7;
+    --surface:    #FFFFFF;
+    --red:        #B45309;
+    --red-bg:     #FEF3C7;
+    --amber:      #D97706;
+    --amber-bg:   #FFFBEB;
+    --green:      #059669;
+    --green-bg:   #ECFDF5;
+    --yellow:     #CA8A04;
+    --yellow-bg:  #FEFCE8;
+    --radius:     8px;
+}
+
+body {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+}
+
+body::before { content: ''; display: block; height: 3px; background: var(--accent); }
+
+.container { max-width: 680px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* ── Screen System ── */
+.screen { display: none; }
+.screen.active { display: block; animation: appear 0.3s ease; }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── Welcome Card ── */
+.welcome-card {
+    text-align: center; padding: 3rem 2rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+.welcome-label {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem;
+}
+.welcome-card h1 {
+    font-size: 1.8rem; font-weight: 700; line-height: 1.2;
+    letter-spacing: -0.02em; margin-bottom: 0.5rem;
+}
+.welcome-card .subtitle { font-size: 0.95rem; color: var(--text-2); margin-bottom: 2rem; }
+.welcome-card .conf {
+    font-size: 0.82rem; color: var(--text-3); line-height: 1.7;
+    border-top: 1px solid var(--border); padding-top: 1.5rem; margin-top: 1.5rem;
+    text-align: left;
+}
+
+.start-btn {
+    display: inline-block; padding: 0.85rem 3rem;
+    background: var(--text); color: var(--surface); border: none;
+    border-radius: var(--radius); font-family: inherit;
+    font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+}
+.start-btn:hover { background: var(--text-2); }
+
+/* ── People Setup ── */
+.people-setup {
+    max-width: 440px; margin: 1.5rem auto; text-align: left;
+}
+.people-setup label {
+    display: block; font-weight: 600; margin-bottom: 0.25rem;
+    color: var(--text); font-size: 0.9rem;
+}
+.people-setup .field-note {
+    font-size: 0.78rem; color: var(--text-3); margin-bottom: 0.5rem;
+}
+.person-row {
+    display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;
+}
+.person-num {
+    font-size: 0.75rem; font-weight: 600; color: var(--text-3);
+    width: 1.5rem; text-align: center; flex-shrink: 0;
+}
+.person-input {
+    flex: 1; padding: 0.65rem 0.75rem;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-size: 0.95rem; font-family: inherit;
+}
+.person-input:focus { outline: none; border-color: var(--accent); }
+.add-person-btn {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.4rem 0.75rem; border: 1px dashed var(--border);
+    border-radius: var(--radius); background: none;
+    font-family: inherit; font-size: 0.82rem; font-weight: 500;
+    color: var(--text-3); cursor: pointer; transition: all 0.15s;
+    margin-top: 0.25rem;
+}
+.add-person-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── Progress ── */
+.progress-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(250,250,247,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem;
+}
+.progress-inner { max-width: 680px; margin: 0 auto; }
+.progress-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 0.3rem;
+}
+.progress-label {
+    font-size: 0.75rem; font-weight: 500;
+    color: var(--text-3); letter-spacing: 0.05em;
+}
+.progress-person {
+    font-size: 0.75rem; font-weight: 600;
+    color: var(--accent);
+}
+.progress-track {
+    height: 2px; background: var(--border); border-radius: 1px;
+    margin-top: 0.2rem;
+}
+.progress-fill {
+    height: 100%; background: var(--accent); border-radius: 1px;
+    transition: width 0.4s cubic-bezier(0.22,1,0.36,1);
+}
+
+/* ── Question Screen ── */
+.question-area {
+    min-height: 50vh; display: flex; align-items: center;
+    justify-content: center; padding: 2rem 0;
+}
+.question-card { width: 100%; text-align: center; }
+.question-number {
+    font-size: 0.7rem; font-weight: 600; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 0.5rem;
+}
+.question-person {
+    font-size: 0.85rem; font-weight: 600; color: var(--accent);
+    margin-bottom: 0.75rem;
+}
+.question-subscale {
+    display: inline-block; font-size: 0.65rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-bg);
+    padding: 0.2rem 0.6rem; border-radius: 4px; margin-bottom: 1rem;
+}
+.question-text {
+    font-size: 1.15rem; font-weight: 400; line-height: 1.6;
+    color: var(--text); margin-bottom: 2.5rem; min-height: 3rem;
+    transition: opacity 0.15s;
+}
+.question-text.fading { opacity: 0; }
+
+.answer-row {
+    display: flex; gap: 0.4rem; justify-content: center; flex-wrap: wrap;
+}
+.answer-btn {
+    min-width: 56px; padding: 0.75rem 0.5rem;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); color: var(--text);
+    font-family: inherit; font-size: 0.82rem; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+    display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+}
+.answer-btn .answer-num {
+    font-size: 1.1rem; font-weight: 700;
+}
+.answer-btn .answer-label {
+    font-size: 0.6rem; color: var(--text-3); text-transform: uppercase;
+    letter-spacing: 0.05em; line-height: 1.2;
+}
+.answer-btn:hover {
+    border-color: var(--accent); color: var(--accent); background: var(--accent-bg);
+}
+.answer-btn.flash {
+    border-color: var(--accent); color: var(--surface);
+    background: var(--accent);
+}
+.answer-btn.flash .answer-label { color: rgba(255,255,255,0.8); }
+
+.nav-row {
+    display: flex; justify-content: center; margin-top: 1.5rem; gap: 0.75rem;
+}
+.back-btn {
+    padding: 0.5rem 1rem; border: none; background: none;
+    font-family: inherit; font-size: 0.85rem; font-weight: 500;
+    color: var(--text-3); cursor: pointer; transition: color 0.15s;
+}
+.back-btn:hover { color: var(--text); }
+
+/* ── Person Transition ── */
+.person-transition {
+    text-align: center; padding: 3rem 2rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+.person-transition h2 {
+    font-size: 1.3rem; font-weight: 700; margin-bottom: 0.5rem;
+}
+.person-transition p {
+    font-size: 0.9rem; color: var(--text-2); margin-bottom: 1.5rem;
+}
+
+/* ── Results Screen ── */
+.results-header {
+    text-align: center; margin-bottom: 2.5rem;
+}
+.results-header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.3rem; }
+.results-header .subtitle { font-size: 0.9rem; color: var(--text-2); }
+
+.result-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem;
+}
+.result-section .section-label {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-3); margin-bottom: 0.75rem;
+}
+
+/* Severity badge */
+.severity-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+.severity-row:last-child { margin-bottom: 0; }
+.severity-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.4rem 0.8rem; border-radius: 6px;
+    font-size: 0.82rem; font-weight: 600; min-width: 80px; justify-content: center;
+}
+.severity-badge.green { background: var(--green-bg); color: var(--green); }
+.severity-badge.yellow { background: var(--yellow-bg); color: var(--yellow); }
+.severity-badge.red { background: var(--red-bg); color: var(--red); }
+.severity-label { font-size: 0.85rem; font-weight: 600; color: var(--text); min-width: 80px; }
+.severity-score { font-size: 0.82rem; color: var(--text-3); }
+
+/* Bar charts */
+.bar-group { margin-top: 0.5rem; }
+.bar-item { margin-bottom: 0.75rem; }
+.bar-item:last-child { margin-bottom: 0; }
+.bar-label-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 0.3rem;
+}
+.bar-label { font-size: 0.85rem; font-weight: 500; color: var(--text); }
+.bar-value { font-size: 0.8rem; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.bar-track {
+    height: 10px; background: #F0EDE8; border-radius: 5px; overflow: hidden;
+}
+.bar-fill {
+    height: 100%; border-radius: 5px; transition: width 0.8s cubic-bezier(0.22,1,0.36,1);
+    background: var(--accent);
+}
+.bar-fill.cool { background: var(--cool); }
+
+/* Safety table */
+.safety-table {
+    width: 100%; border-collapse: collapse; font-size: 0.82rem;
+}
+.safety-table th {
+    text-align: left; font-weight: 600; color: var(--text-3);
+    padding: 0.5rem 0.5rem; border-bottom: 1px solid var(--border);
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.safety-table td {
+    padding: 0.5rem 0.5rem; border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+.safety-table .safety-pill {
+    display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px;
+    font-size: 0.75rem; font-weight: 600;
+}
+.safety-pill.high { background: var(--green-bg); color: var(--green); }
+.safety-pill.moderate { background: var(--yellow-bg); color: var(--yellow); }
+.safety-pill.low { background: var(--red-bg); color: var(--red); }
+
+/* Summary */
+.summary-text { font-size: 0.9rem; color: var(--text-2); line-height: 1.8; }
+.summary-text strong { color: var(--text); font-weight: 600; }
+.summary-text p { margin-bottom: 0.75rem; }
+.summary-text p:last-child { margin-bottom: 0; }
+
+.disclaimer {
+    font-size: 0.8rem; color: var(--text-3); line-height: 1.7;
+    border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1rem;
+    font-style: italic;
+}
+
+/* Copy button */
+.copy-row { text-align: center; margin-top: 2rem; }
+.copy-btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.5rem; border: 1px solid var(--border);
+    border-radius: var(--radius); background: var(--surface);
+    font-family: inherit; font-size: 0.85rem; font-weight: 500;
+    color: var(--text-2); cursor: pointer; transition: all 0.15s;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.copy-btn.copied { border-color: var(--cool); color: var(--cool); background: var(--cool-bg); }
+
+.retake-row { text-align: center; margin-top: 1rem; }
+.retake-btn {
+    padding: 0.5rem 1rem; border: none; background: none;
+    font-family: inherit; font-size: 0.85rem; font-weight: 500;
+    color: var(--text-3); cursor: pointer;
+}
+.retake-btn:hover { color: var(--text); }
+
+/* ── Footer ── */
+.footer {
+    margin-top: 3rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--border); text-align: center;
+    font-size: 0.8rem; color: var(--text-3); line-height: 1.8;
+}
+.footer strong { color: var(--text-2); font-weight: 600; }
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+    .container { padding: 1.5rem 1.25rem 3rem; }
+    .welcome-card { padding: 2rem 1.25rem; }
+    .welcome-card h1 { font-size: 1.5rem; }
+    .question-text { font-size: 1.05rem; }
+    .answer-row { gap: 0.3rem; }
+    .answer-btn { min-width: 48px; padding: 0.65rem 0.35rem; }
+    .answer-btn .answer-num { font-size: 1rem; }
+    .severity-row { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- ══════ WELCOME ══════ -->
+    <div id="welcome" class="screen active">
+        <div class="welcome-card">
+            <div class="welcome-label">C.A.R.E. Assessment</div>
+            <h1>Relational Assessment</h1>
+            <p class="subtitle">Understand the quality of your closest relationships across four dimensions: Calm, Accepted, Resonant, and Energetic.</p>
+            <button class="start-btn" onclick="show('people')">Begin Assessment</button>
+            <div class="conf">
+                <strong>About this assessment:</strong> The C.A.R.E. assessment measures four neural pathways that shape how safe, connected, and energized you feel in your relationships. You'll rate up to five people in your life on 20 questions. It takes about 5 to 10 minutes depending on how many people you include. Your responses stay in your browser. Nothing is stored on a server.<br><br>
+                <em>Based on the work of Amy Banks, MD, and Leigh Ann Hirschman. From "Four Ways to Click: Rewire Your Brain for Stronger, More Rewarding Relationships" (2015).</em>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════ PEOPLE SETUP ══════ -->
+    <div id="people" class="screen">
+        <div class="welcome-card">
+            <div class="welcome-label">Step 1</div>
+            <h1>Name Your People</h1>
+            <p class="subtitle">Enter the names of up to five people you want to assess your relationship with. You need at least one.</p>
+            <div class="people-setup" id="people-setup">
+                <div class="person-row">
+                    <span class="person-num">1</span>
+                    <input type="text" class="person-input" placeholder="e.g., Partner, best friend, sibling" data-idx="0">
+                </div>
+                <div class="person-row">
+                    <span class="person-num">2</span>
+                    <input type="text" class="person-input" placeholder="(optional)" data-idx="1">
+                </div>
+                <div class="person-row">
+                    <span class="person-num">3</span>
+                    <input type="text" class="person-input" placeholder="(optional)" data-idx="2">
+                </div>
+                <button class="add-person-btn" id="add-person-btn" onclick="addPersonField()">+ Add another person</button>
+            </div>
+            <button class="start-btn" onclick="startAssessment()">Continue to Assessment</button>
+        </div>
+    </div>
+
+    <!-- ══════ PERSON TRANSITION ══════ -->
+    <div id="transition" class="screen">
+        <div class="person-transition">
+            <div class="welcome-label">Next Person</div>
+            <h2 id="transition-name"></h2>
+            <p>Now think about your relationship with this person as you answer the same 20 questions.</p>
+            <button class="start-btn" onclick="startNextPerson()">Continue</button>
+        </div>
+    </div>
+
+    <!-- ══════ ASSESSMENT ══════ -->
+    <div id="assessment" class="screen">
+        <div class="progress-bar">
+            <div class="progress-inner">
+                <div class="progress-meta">
+                    <div class="progress-label" id="progress-label">Question 1 of 20</div>
+                    <div class="progress-person" id="progress-person"></div>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            </div>
+        </div>
+
+        <div class="question-area">
+            <div class="question-card">
+                <div class="question-number" id="q-number"></div>
+                <div class="question-person" id="q-person"></div>
+                <div class="question-subscale" id="q-subscale"></div>
+                <div class="question-text" id="q-text"></div>
+                <div class="answer-row" id="q-answers"></div>
+                <div class="nav-row">
+                    <button class="back-btn" id="back-btn" onclick="goBack()">&larr; Back</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════ RESULTS ══════ -->
+    <div id="results" class="screen">
+        <div class="results-header">
+            <h1>Your C.A.R.E. Profile</h1>
+            <p class="subtitle">Assessment completed <span id="result-date"></span></p>
+        </div>
+
+        <!-- CARE Subscale Scores -->
+        <div class="result-section">
+            <div class="section-label">Your Relational Strengths</div>
+            <div id="care-scores"></div>
+        </div>
+
+        <!-- CARE Bar Chart -->
+        <div class="result-section">
+            <div class="section-label">C.A.R.E. Dimensions</div>
+            <div class="bar-group" id="care-bars"></div>
+        </div>
+
+        <!-- Safety Group -->
+        <div class="result-section">
+            <div class="section-label">Safety Group</div>
+            <p class="summary-text" style="margin-bottom:0.75rem">How safe each relationship is for practicing new relational skills and vulnerability.</p>
+            <table class="safety-table" id="safety-table">
+                <thead><tr><th>Person</th><th>Score</th><th>Safety</th></tr></thead>
+                <tbody id="safety-tbody"></tbody>
+            </table>
+        </div>
+
+        <!-- What This Means -->
+        <div class="result-section">
+            <div class="section-label">What This Means</div>
+            <div class="summary-text" id="summary-text"></div>
+            <div class="disclaimer">
+                This assessment is an educational and self-reflection tool, not a clinical diagnosis. Based on the work of Amy Banks, MD. If you are concerned about your relationships or emotional wellbeing, consider speaking with a therapist who works with relational approaches.
+            </div>
+        </div>
+
+        <!-- Copy + Retake -->
+        <div class="copy-row">
+            <button class="copy-btn" id="copy-btn" onclick="copySummary()">
+                <span id="copy-icon">&#x2398;</span> Copy Clinical Summary
+            </button>
+        </div>
+        <div class="retake-row">
+            <button class="retake-btn" onclick="location.reload()">Retake Assessment</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <strong>Need support?</strong><br>
+        988 Suicide &amp; Crisis Lifeline: call or text <strong>988</strong><br>
+        Crisis Text Line: text <strong>HELLO</strong> to 741741
+    </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  C.A.R.E. RELATIONAL ASSESSMENT — SCORING ENGINE + UI
+// ═══════════════════════════════════════════════════════════════
+
+// ── Item Bank ──────────────────────────────────────────────
+
+const ITEMS = [
+    { id: 1,  text: "I trust this person with my feelings.", subscales: ["calm"] },
+    { id: 2,  text: "This person trusts me with their feelings.", subscales: ["calm"] },
+    { id: 3,  text: "I feel safe being in conflict with this person.", subscales: ["calm"] },
+    { id: 4,  text: "This person treats me with respect.", subscales: ["calm"] },
+    { id: 5,  text: "In this relationship, I feel calm.", subscales: ["calm", "accepted"] },
+    { id: 6,  text: "I can count on this person to help me out in an emergency.", subscales: ["calm", "accepted"] },
+    { id: 7,  text: "In this relationship, it's safe to acknowledge our differences.", subscales: ["calm", "accepted"] },
+    { id: 8,  text: "When I am with this person, I feel a sense of belonging.", subscales: ["accepted"] },
+    { id: 9,  text: "Despite our different roles, we treat each other as equals.", subscales: ["accepted"] },
+    { id: 10, text: "I feel valued in this relationship.", subscales: ["accepted"] },
+    { id: 11, text: "There is give and take in this relationship.", subscales: ["accepted"] },
+    { id: 12, text: "This person is able to sense how I feel.", subscales: ["resonant"] },
+    { id: 13, text: "I am able to sense how this person feels.", subscales: ["resonant"] },
+    { id: 14, text: "With this person I have more clarity about who I am.", subscales: ["resonant"] },
+    { id: 15, text: "I feel that we \"get\" each other.", subscales: ["resonant"] },
+    { id: 16, text: "I am able to sense that my feelings impact this person.", subscales: ["resonant"] },
+    { id: 17, text: "This relationship helps me be more productive in my life.", subscales: ["energetic"] },
+    { id: 18, text: "I enjoy the time I spend with this person.", subscales: ["energetic"] },
+    { id: 19, text: "Laughter is a part of this relationship.", subscales: ["energetic"] },
+    { id: 20, text: "In this relationship, I feel more energetic.", subscales: ["energetic"] }
+];
+
+const OPTIONS = [
+    { label: "None/Never", value: 1 },
+    { label: "Rarely", value: 2 },
+    { label: "Sometimes", value: 3 },
+    { label: "Often", value: 4 },
+    { label: "Usually", value: 5 }
+];
+
+const SUBSCALE_META = {
+    calm:     { label: "Calm",     fullLabel: "C — Calm",     items: 7, maxPerPerson: 35, color: "#7A5E8A" },
+    accepted: { label: "Accepted", fullLabel: "A — Accepted", items: 7, maxPerPerson: 35, color: "#5A8A7A" },
+    resonant: { label: "Resonant", fullLabel: "R — Resonant", items: 5, maxPerPerson: 25, color: "#6B7A8A" },
+    energetic:{ label: "Energetic",fullLabel: "E — Energetic", items: 4, maxPerPerson: 20, color: "#8A7A5E" }
+};
+
+const SUBSCALE_CUTOFFS = {
+    calm:     { high: 135, moderate: 100 },
+    accepted: { high: 135, moderate: 100 },
+    resonant: { high: 95,  moderate: 70 },
+    energetic:{ high: 75,  moderate: 55 }
+};
+
+// ── Scoring Functions (pure, no DOM) ──────────────────────
+
+function scoreSubscales(allAnswers, personNames) {
+    const numPeople = personNames.length;
+    const results = {};
+
+    for (const [key, meta] of Object.entries(SUBSCALE_META)) {
+        let total = 0;
+        const maxScore = meta.maxPerPerson * numPeople;
+        ITEMS.forEach((item, idx) => {
+            if (item.subscales.includes(key)) {
+                for (let p = 0; p < numPeople; p++) {
+                    total += allAnswers[p][idx] ?? 0;
+                }
+            }
+        });
+        const cutoffs = SUBSCALE_CUTOFFS[key];
+        let level, cssClass;
+        if (total >= cutoffs.high) { level = "High"; cssClass = "green"; }
+        else if (total >= cutoffs.moderate) { level = "Moderate"; cssClass = "yellow"; }
+        else { level = "Low"; cssClass = "red"; }
+        results[key] = { total, maxScore, level, cssClass };
+    }
+    return results;
+}
+
+function scoreSafetyGroup(allAnswers, personNames) {
+    return personNames.map((name, p) => {
+        const total = allAnswers[p].reduce((s, v) => s + (v ?? 0), 0);
+        const maxScore = ITEMS.length * 5;
+        let level, cssClass;
+        if (total >= 75) { level = "High"; cssClass = "high"; }
+        else if (total >= 60) { level = "Moderate"; cssClass = "moderate"; }
+        else { level = "Low"; cssClass = "low"; }
+        return { name, total, maxScore, level, cssClass };
+    });
+}
+
+function generateInterpretation(subscaleResults, safetyResults) {
+    const parts = [];
+    const weakest = Object.entries(subscaleResults)
+        .sort((a, b) => {
+            const aRatio = a[1].total / a[1].maxScore;
+            const bRatio = b[1].total / b[1].maxScore;
+            return aRatio - bRatio;
+        })[0];
+
+    const strongest = Object.entries(subscaleResults)
+        .sort((a, b) => {
+            const aRatio = a[1].total / a[1].maxScore;
+            const bRatio = b[1].total / b[1].maxScore;
+            return bRatio - aRatio;
+        })[0];
+
+    const interpretations = {
+        calm: "The Calm dimension reflects how well your nervous system settles in the presence of the people closest to you. When your relationships support calm, you can tolerate conflict, trust others with your feelings, and feel physically at ease. A lower score here suggests your body may be running a background stress response in relationships, treating connection as something requiring vigilance.",
+        accepted: "The Accepted dimension tracks your sense of belonging, mutual respect, and equal standing. When this pathway is well-supported, social situations feel safe and inclusion feels natural. A lower score may indicate that your brain's social pain alarm (the dorsal anterior cingulate cortex) fires more easily, reading ambiguous social signals as potential rejection.",
+        resonant: "The Resonant dimension measures emotional attunement: your ability to read others and to feel read by them. Strong resonance means you and the people around you can sense each other's internal states, which creates a feeling of being deeply understood. A lower score suggests difficulty with emotional mirroring, where other people's internal worlds feel opaque or your own emotional signals go unrecognized.",
+        energetic: "The Energetic dimension captures whether your relationships generate vitality or drain it. Healthy connections activate dopamine reward circuits, producing motivation and pleasure from the relationship itself. A lower score here suggests your closest relationships may not be providing the neurological fuel that human connection is designed to supply."
+    };
+
+    parts.push("<p><strong>Strongest dimension: " + SUBSCALE_META[strongest[0]].label + "</strong></p>");
+    parts.push("<p>" + interpretations[strongest[0]] + "</p>");
+
+    if (weakest[0] !== strongest[0]) {
+        parts.push("<p><strong>Area for growth: " + SUBSCALE_META[weakest[0]].label + "</strong></p>");
+        parts.push("<p>" + interpretations[weakest[0]] + "</p>");
+    }
+
+    const highSafety = safetyResults.filter(s => s.level === "High");
+    if (highSafety.length > 0) {
+        const names = highSafety.map(s => s.name).join(", ");
+        parts.push("<p>Your highest-safety relationships (" + names + ") are strong enough to serve as practice ground for building relational skills, particularly in your growth area.</p>");
+    }
+
+    return parts.join("");
+}
+
+function generateClinicalSummary(subscaleResults, safetyResults, personNames) {
+    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const lines = [
+        'C.A.R.E. Relational Assessment Results — ' + date,
+        'People assessed: ' + personNames.join(', '),
+        ''
+    ];
+    for (const [key, meta] of Object.entries(SUBSCALE_META)) {
+        const r = subscaleResults[key];
+        lines.push(meta.label + ': ' + r.total + '/' + r.maxScore + ' — ' + r.level);
+    }
+    lines.push('');
+    lines.push('Safety Group:');
+    safetyResults.forEach(s => {
+        lines.push('  ' + s.name + ': ' + s.total + '/' + s.maxScore + ' — ' + s.level + ' Safety');
+    });
+    return lines.join('\n');
+}
+
+// ── State ──────────────────────────────────────────────────
+
+let personNames = [];
+let currentPerson = 0;
+let currentQ = 0;
+let allAnswers = []; // allAnswers[personIdx][itemIdx]
+let extraFieldCount = 0;
+
+// ── UI ─────────────────────────────────────────────────────
+
+function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+function addPersonField() {
+    if (extraFieldCount >= 2) return; // max 5 total (3 shown + 2 extra)
+    extraFieldCount++;
+    const idx = 3 + extraFieldCount - 1;
+    const row = document.createElement('div');
+    row.className = 'person-row';
+    row.innerHTML = '<span class="person-num">' + (idx + 1) + '</span>' +
+        '<input type="text" class="person-input" placeholder="(optional)" data-idx="' + idx + '">';
+    const btn = document.getElementById('add-person-btn');
+    btn.parentNode.insertBefore(row, btn);
+    if (extraFieldCount >= 2) btn.style.display = 'none';
+}
+
+function startAssessment() {
+    const inputs = document.querySelectorAll('.person-input');
+    personNames = [];
+    inputs.forEach(inp => {
+        const val = inp.value.trim();
+        if (val) personNames.push(val);
+    });
+    if (personNames.length === 0) {
+        inputs[0].style.borderColor = '#9A4A3A';
+        inputs[0].focus();
+        return;
+    }
+    allAnswers = personNames.map(() => []);
+    currentPerson = 0;
+    currentQ = 0;
+    show('assessment');
+    renderQuestion();
+}
+
+function startNextPerson() {
+    currentQ = 0;
+    show('assessment');
+    renderQuestion();
+}
+
+function updateProgress() {
+    const totalQuestions = ITEMS.length * personNames.length;
+    const done = currentPerson * ITEMS.length + currentQ;
+    document.getElementById('progress-label').textContent =
+        'Question ' + (currentQ + 1) + ' of ' + ITEMS.length;
+    document.getElementById('progress-person').textContent =
+        personNames[currentPerson] + ' (' + (currentPerson + 1) + '/' + personNames.length + ')';
+    document.getElementById('progress-fill').style.width =
+        (done / totalQuestions * 100) + '%';
+}
+
+function renderQuestion() {
+    updateProgress();
+
+    const item = ITEMS[currentQ];
+    document.getElementById('q-number').textContent =
+        'Question ' + (currentQ + 1) + ' of ' + ITEMS.length;
+    document.getElementById('q-person').textContent =
+        'Thinking about: ' + personNames[currentPerson];
+    document.getElementById('q-subscale').textContent =
+        item.subscales.map(s => SUBSCALE_META[s].label).join(' + ');
+
+    const qText = document.getElementById('q-text');
+    qText.classList.add('fading');
+    setTimeout(() => {
+        qText.textContent = item.text;
+        qText.classList.remove('fading');
+    }, 150);
+
+    const row = document.getElementById('q-answers');
+    row.innerHTML = '';
+    OPTIONS.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.innerHTML = '<span class="answer-num">' + opt.value + '</span>' +
+            '<span class="answer-label">' + opt.label + '</span>';
+        btn.onclick = () => answer(opt.value);
+        row.appendChild(btn);
+    });
+
+    document.getElementById('back-btn').style.visibility =
+        (currentPerson === 0 && currentQ === 0) ? 'hidden' : 'visible';
+}
+
+function answer(value) {
+    allAnswers[currentPerson][currentQ] = value;
+
+    const btns = document.querySelectorAll('.answer-btn');
+    btns.forEach(b => {
+        const num = parseInt(b.querySelector('.answer-num')?.textContent);
+        if (num === value) b.classList.add('flash');
+    });
+
+    setTimeout(() => {
+        currentQ++;
+        if (currentQ >= ITEMS.length) {
+            // Finished this person
+            currentPerson++;
+            if (currentPerson >= personNames.length) {
+                showResults();
+            } else {
+                // Show transition screen
+                document.getElementById('transition-name').textContent =
+                    personNames[currentPerson];
+                show('transition');
+            }
+        } else {
+            renderQuestion();
+        }
+    }, 200);
+}
+
+function goBack() {
+    if (currentQ > 0) {
+        currentQ--;
+        allAnswers[currentPerson].length = currentQ;
+        renderQuestion();
+    } else if (currentPerson > 0) {
+        currentPerson--;
+        currentQ = ITEMS.length - 1;
+        allAnswers[currentPerson].length = currentQ;
+        renderQuestion();
+    }
+}
+
+// ── Results ────────────────────────────────────────────────
+
+function showResults() {
+    const subscaleResults = scoreSubscales(allAnswers, personNames);
+    const safetyResults = scoreSafetyGroup(allAnswers, personNames);
+
+    show('results');
+    window.scrollTo(0, 0);
+
+    document.getElementById('result-date').textContent =
+        new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    // CARE subscale severity rows
+    const scoresEl = document.getElementById('care-scores');
+    scoresEl.innerHTML = '';
+    for (const [key, meta] of Object.entries(SUBSCALE_META)) {
+        const r = subscaleResults[key];
+        scoresEl.innerHTML += `
+            <div class="severity-row">
+                <span class="severity-label">${meta.label}</span>
+                <div class="severity-badge ${r.cssClass}">${r.level}</div>
+                <span class="severity-score">${r.total}/${r.maxScore}</span>
+            </div>`;
+    }
+
+    // CARE bar chart
+    const barsEl = document.getElementById('care-bars');
+    barsEl.innerHTML = '';
+    for (const [key, meta] of Object.entries(SUBSCALE_META)) {
+        const r = subscaleResults[key];
+        barsEl.innerHTML += `
+            <div class="bar-item">
+                <div class="bar-label-row">
+                    <span class="bar-label">${meta.fullLabel}</span>
+                    <span class="bar-value">${r.total}/${r.maxScore}</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+            </div>`;
+    }
+
+    requestAnimationFrame(() => {
+        setTimeout(() => {
+            const keys = Object.keys(SUBSCALE_META);
+            barsEl.querySelectorAll('.bar-fill').forEach((bar, i) => {
+                const r = subscaleResults[keys[i]];
+                bar.style.width = (r.total / r.maxScore * 100) + '%';
+            });
+        }, 100);
+    });
+
+    // Safety table
+    const tbody = document.getElementById('safety-tbody');
+    tbody.innerHTML = '';
+    safetyResults.forEach(s => {
+        tbody.innerHTML += `
+            <tr>
+                <td>${s.name}</td>
+                <td>${s.total}/${s.maxScore}</td>
+                <td><span class="safety-pill ${s.cssClass}">${s.level} Safety</span></td>
+            </tr>`;
+    });
+
+    // Interpretation
+    document.getElementById('summary-text').innerHTML =
+        generateInterpretation(subscaleResults, safetyResults);
+
+    // Store for copy
+    window._careSubscales = subscaleResults;
+    window._careSafety = safetyResults;
+
+    // Supabase webhook (non-blocking)
+    try {
+        const SUPABASE_WEBHOOK_URL = "https://oxabwsnqfqeyrpgjwnde.supabase.co/functions/v1/assessment-webhook";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im94YWJ3c25xZnFleXJwZ2p3bmRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2NjgwMjEsImV4cCI6MjA5MTI0NDAyMX0.0GLYB5eMkki0J42XpSNSjmwUR2iVP4VrxWKDxuOwh_0";
+        fetch(SUPABASE_WEBHOOK_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+            },
+            body: JSON.stringify({
+                instrument: "care",
+                client_name: "C.A.R.E. Participant",
+                scores: {
+                    calm: subscaleResults.calm.total,
+                    accepted: subscaleResults.accepted.total,
+                    resonant: subscaleResults.resonant.total,
+                    energetic: subscaleResults.energetic.total,
+                    safety_scores: safetyResults.map(s => ({ name: s.name, total: s.total, level: s.level })),
+                },
+            }),
+        }).then(() => console.log("Supabase webhook sent"))
+          .catch(err => console.warn("Supabase webhook failed (non-blocking):", err));
+    } catch (err) {
+        console.warn("Supabase webhook failed:", err);
+    }
+}
+
+function copySummary() {
+    const text = generateClinicalSummary(
+        window._careSubscales, window._careSafety, personNames
+    );
+    navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copy-btn');
+        btn.classList.add('copied');
+        btn.innerHTML = '<span>&#x2713;</span> Copied to Clipboard';
+        setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = '<span>&#x2398;</span> Copy Clinical Summary';
+        }, 2500);
+    });
+}
+
+// Keyboard support
+document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('assessment').classList.contains('active')) return;
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); goBack(); }
+    const num = parseInt(e.key);
+    if (num >= 1 && num <= 5) {
+        const btns = document.querySelectorAll('.answer-btn');
+        btns[num - 1]?.click();
+    }
+});
+</script>
+</body>
+</html>
